@@ -1,6 +1,7 @@
 #1-receive data 2-validate data 3-store data
 import json
 import frappe
+from frappe.utils import getdate
 @frappe.whitelist(methods=["POST"],allow_guest=False)
 def receive_reservation():
     data = json.loads(frappe.request.data)
@@ -23,8 +24,8 @@ def validate_reservation(data):
     for field in meta.fields:
         if field.reqd and not data.get(field.fieldname):
             errors.append(f"{field.fieldname} is required")
-        if data.get("start") and data.get("end"):
-            if end <= start:
-                errors.append("end must be after start")
+    if data.get("start") and data.get("end"):
+        if getdate(data["end"]) <= getdate(data["start"]):
+            errors.append("end must be after start")
     return errors
 
